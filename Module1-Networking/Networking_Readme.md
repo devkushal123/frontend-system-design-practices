@@ -343,3 +343,56 @@ etc
     508 - Loop Detected: Server hit an infinite loop while processing the request (WebDAV).
     510 - Not Extended: Obsolete; further extensions to the request are required for the server to fulfill it.
     511 - Network Authentication Required: Client must authenticate to gain network access (common on public Wi-Fi portals).
+
+
+## <!---------- Episode 5th - GraphQL -->
+
+### GraphQl - Overview
+found in 2012 n open source in 2025
+
+- GraphQL is a query language for APIs and a runtime for executing those queries,
+where the client can request `exactly the data it needs from a single endpoint`
+instead of relying on multiple fixed REST endpoints; 
+- it uses a strongly typed schema to define available data and relationships, 
+- supports queries for fetching data 
+- and mutations for changing data, 
+- and helps reduce over-fetching 
+- and underfetching by giving frontend developers more control over the response structure.
+
+
+#### Here signup to run GraphQl like database queries, playaround Web ui
+https://studio.apollographql.com/org/devkushal123s-team-mycpucpx8czlvq/graphs
+
+https://graphql.org/learn/
+
+#### REST API vs GraphQL
+
+#### GraphQl fundamentals
+- server/creator 
+- client/consumer
+
+#### Building blocks
+- Schema/Types
+- Query/Mutations
+- Resolver
+
+#### Build GraphQL App
+
+- following for installation
+https://www.apollographql.com/docs/apollo-server/getting-started
+
+##### setup graphql server
+- installation commands
+    - create project folder
+    - npm init --yes && npm pkg set type="module" 
+    - npm install @apollo/server graphql 
+- setup schema /typedefs and resolvers
+- then run 
+    - npm i nodemon --save
+    npm start
+
+##### setup graphql client
+https://www.apollographql.com/docs/react/get-started
+
+- mutations for update data from react/fe side= 
+    - https://www.apollographql.com/docs/react/data/mutations
