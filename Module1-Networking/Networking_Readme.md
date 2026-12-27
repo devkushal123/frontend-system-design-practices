@@ -396,3 +396,8 @@ https://www.apollographql.com/docs/react/get-started
 
 - mutations for update data from react/fe side= 
     - https://www.apollographql.com/docs/react/data/mutations
+
+setup react project
+https://vite.dev/guide/
+    - npm create vite@latest
+    - npm install @apollo/client graphql rxjs

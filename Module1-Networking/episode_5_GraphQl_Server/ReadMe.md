@@ -24,4 +24,4 @@ author{
 ### next requirement
 Continents
 Countries
-Language
+Languages
