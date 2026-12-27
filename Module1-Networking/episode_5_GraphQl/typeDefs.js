@@ -15,19 +15,19 @@ export const typeDefs = `#graphql
     type Continent {
         id: ID!
         name: String!
-        countries: [Country]
+        countries: [Country]!
     }
     
     type Country {
         id: ID!
         name: String!
-        continent: Continent
+        continent: Continent!
+        languages: [Language]!
     }
     
     type Language{
         id: ID!
         name: String!
-        countries: [Country]
     }
 
     type Query {

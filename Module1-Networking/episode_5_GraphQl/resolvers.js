@@ -11,7 +11,52 @@ const data = {
         {id: 105,title: "Book 4",publishedYear: 2023,authorId: 2},
         {id: 106,title: "Book 5",publishedYear: 2024,authorId: 3},
         {id: 107,title: "Book 6",publishedYear: 2025,authorId: 3}
-    ]
+    ],
+    continents: [
+        { "id": "AS", "name": "Asia", "countryIds": ["IN", "JP", "CN", "AE"] },
+        { "id": "EU", "name": "Europe", "countryIds": ["FR", "DE", "IT", "ES", "GB"] },
+        { "id": "NA", "name": "North America", "countryIds": ["US", "CA", "MX"] },
+        { "id": "SA", "name": "South America", "countryIds": ["BR", "AR"] },
+        { "id": "AF", "name": "Africa", "countryIds": ["ZA", "EG", "NG"] },
+        { "id": "OC", "name": "Oceania", "countryIds": ["AU", "NZ"] },
+        { "id": "AN", "name": "Antarctica", "countryIds": [] }
+    ],
+    countries: [
+    { "id": "IN", "name": "India", "capital": "New Delhi", "continentId": "AS", "languageIds": ["hi", "en"] },
+    { "id": "JP", "name": "Japan", "capital": "Tokyo", "continentId": "AS", "languageIds": ["ja"] },
+    { "id": "CN", "name": "China", "capital": "Beijing", "continentId": "AS", "languageIds": ["zh"] },
+    { "id": "AE", "name": "United Arab Emirates", "capital": "Abu Dhabi", "continentId": "AS", "languageIds": ["ar"] },
+    { "id": "FR", "name": "France", "capital": "Paris", "continentId": "EU", "languageIds": ["fr"] },
+    { "id": "DE", "name": "Germany", "capital": "Berlin", "continentId": "EU", "languageIds": ["de"] },
+    { "id": "IT", "name": "Italy", "capital": "Rome", "continentId": "EU", "languageIds": ["it"] },
+    { "id": "ES", "name": "Spain", "capital": "Madrid", "continentId": "EU", "languageIds": ["es"] },
+    { "id": "GB", "name": "United Kingdom", "capital": "London", "continentId": "EU", "languageIds": ["en"] },
+    { "id": "US", "name": "United States", "capital": "Washington, D.C.", "continentId": "NA", "languageIds": ["en"] },
+    { "id": "CA", "name": "Canada", "capital": "Ottawa", "continentId": "NA", "languageIds": ["en", "fr"] },
+    { "id": "MX", "name": "Mexico", "capital": "Mexico City", "continentId": "NA", "languageIds": ["es"] },
+    { "id": "BR", "name": "Brazil", "capital": "Brasília", "continentId": "SA", "languageIds": ["pt"] },
+    { "id": "AR", "name": "Argentina", "capital": "Buenos Aires", "continentId": "SA", "languageIds": ["es"] },
+    { "id": "ZA", "name": "South Africa", "capital": "Pretoria", "continentId": "AF", "languageIds": ["en", "af", "zu"] },
+    { "id": "EG", "name": "Egypt", "capital": "Cairo", "continentId": "AF", "languageIds": ["ar"] },
+    { "id": "NG", "name": "Nigeria", "capital": "Abuja", "continentId": "AF", "languageIds": ["en"] },
+    { "id": "AU", "name": "Australia", "capital": "Canberra", "continentId": "OC", "languageIds": ["en"] },
+    { "id": "NZ", "name": "New Zealand", "capital": "Wellington", "continentId": "OC", "languageIds": ["en", "mi"] }
+  ],
+  languages: [
+    { "id": "hi", "name": "Hindi", "nativeName": "हिन्दी" },
+    { "id": "en", "name": "English", "nativeName": "English" },
+    { "id": "ja", "name": "Japanese", "nativeName": "日本語" },
+    { "id": "zh", "name": "Mandarin Chinese", "nativeName": "中文" },
+    { "id": "ar", "name": "Arabic", "nativeName": "العربية" },
+    { "id": "fr", "name": "French", "nativeName": "Français" },
+    { "id": "de", "name": "German", "nativeName": "Deutsch" },
+    { "id": "it", "name": "Italian", "nativeName": "Italiano" },
+    { "id": "es", "name": "Spanish", "nativeName": "Español" },
+    { "id": "pt", "name": "Portuguese", "nativeName": "Português" },
+    { "id": "af", "name": "Afrikaans", "nativeName": "Afrikaans" },
+    { "id": "zu", "name": "Zulu", "nativeName": "isiZulu" },
+    { "id": "mi", "name": "Māori", "nativeName": "Te Reo Māori" }
+  ]
 };
 
 const resolvers = {
@@ -24,13 +69,35 @@ const resolvers = {
         books: (parent, args, context, info) => {
             return data.books.filter(book => parent.bookIds.includes(book.id.toString()))
         }
-    }, 
+    },
+    Continent : {
+        countries: (parent, args, context, info) => {
+            return data.countries.filter(country => parent.countryIds.includes(country.id))
+        }
+    },
+    Country: {
+        continent: (parent, args, context, info) => {
+            return data.continents.find(continent => continent.id === parent.continentId)
+        },
+        languages: (parent, args, context, info) => {
+            return data.languages.filter(language => parent.languageIds.includes(language.id))
+        }
+    },
     Query: {
         authors: () => {
             return data.authors
         },
         books: () => {
             return data.books
+        },
+        continents: () => {
+            return data.continents
+        },
+        countries: () => {
+            return data.countries
+        },
+        languages: () => {
+            return data.languages
         }
     },
     Mutation: {
