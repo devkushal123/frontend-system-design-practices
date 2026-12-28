@@ -401,3 +401,52 @@ setup react project
 https://vite.dev/guide/
     - npm create vite@latest
     - npm install @apollo/client graphql rxjs
+
+
+
+## <!---------- Episode 6th - gRPC -->
+### What is gRPC
+    gRPC Google Remote Procedure Call) is a framework that lets a client call
+    functions on a remote server as if they were local functions.
+
+### Why use gRPC
+    Faster than REST (binary instead of JSON
+    Strongly typed (uses .proto contracts)
+    Built for service-to-service communication
+
+
+### app setup for grpc
+
+https://grpc.io/docs/languages/node/quickstart/
+
+-> one setup rest express server on 3000 as as client server to commu. with browser.
+-> then setup proto file as we had setup tydefs/resolvers in graphQl.
+ -> proto file contains schema and functions
+
+ npm install @grpc/grpc-js @grpc/proto-loader
+
+
+ # REST vs GraphQL vs gRPC
+
+A quick comparison of three common API communication styles: **what you ask for** (a resource, a flexible query, or a remote function) and **how the data travels**.
+
+## Side-by-Side Comparison
+
+| Feature | REST | GraphQL | gRPC |
+| :--- | :--- | :--- | :--- |
+| **Mental Model** | **Resources** (URLs + HTTP verbs like `GET /users/123`) | **Queries** (single endpoint where client picks exact fields) | **Remote Procedure Calls** (calling a method on another server) |
+| **Data Format** | Usually JSON (text) | Usually JSON (text) | **Protocol Buffers** (compact binary) |
+| **Transport** | Commonly HTTP/1.1 or HTTP/2 | Commonly HTTP | **HTTP/2** |
+| **Contract / Schema** | Optional (often OpenAPI / Swagger) | Typed schema (required) | Strictly typed `.proto` files |
+| **Data Fetching** | Fixed response structure (can lead to over-fetching or under-fetching) | Client requests only the fields it needs | Fixed request/response message structures |
+| **Streaming** | Request-response by default (needs SSE/WebSockets for streams) | Supports subscriptions (usually via WebSockets) | **Native streaming** (unary, client, server, bidirectional) |
+| **Caching** | Built-in HTTP caching (`GET`, `ETag`, `Cache-Control`, CDNs) | Harder (typically uses `POST`, needs custom/client caching) | Application-level or intermediary caching |
+| **Browser Support** | Native & seamless | Native & seamless | Requires extra setup (e.g., gRPC-Web + proxy or Connect) |
+
+## When to Use Which
+
+- **REST:** Best for public APIs, standard CRUD apps, browser-based clients, or when built-in HTTP caching and broad tooling matter most.
+- **GraphQL:** Best when web/mobile frontends need different shapes of nested data and you want to avoid multiple round trips (under-fetching) or oversized payloads (over-fetching).
+- **gRPC:** Best for high-performance, low-latency **internal microservice-to-microservice** communication, strongly typed cross-language contracts, or real-time streaming.
+
+> **In practice:** Many large systems combine them—**REST or GraphQL** facing browsers/mobile apps, and **gRPC** between backend services.
