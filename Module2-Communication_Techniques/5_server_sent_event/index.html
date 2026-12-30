@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Module2-Communication_Techniques: Server-Sent Events</title>
+  </head>
+  <body>
+    <h1>Module2-Communication_Techniques: Server-Sent Events</h1>
+    <div id="sse-data"></div>
+    <script>
+      const eventSource = new EventSource("/sse")
+      eventSource.onmessage = function(event) {
+        const data = event.data;
+        console.log("Received data from server:", data);
+        document.getElementById("sse-data").innerHTML += `<p> ${data}</p>`;
+      };
+    </script>
+  </body>
+</html>

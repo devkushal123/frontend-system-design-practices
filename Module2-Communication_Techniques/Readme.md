@@ -26,4 +26,11 @@ http ==> websocket connection
 -- Single connection long lived connection
 
 - ws://localhost:3000/socket.io/?EIO=4&transport=websocket&sid=hlu6LIwAQ4waqoWlAAAC
-- here, ws is websocket secure connection  
+- here, ws is websocket secure connection 
+
+
+# Episode 5th - Server Sent Event
+- read notes
+
+
+# Episode 6th - Webhooks
