@@ -19,3 +19,11 @@
 
 - notes in pdf file
 - will create a app withexpress server
+
+# episode 4- websocket
+- netwrok swichting protocol(request status - 101, http upgrade happan) happan in case of socketio connection made.
+http ==> websocket connection 
+-- Single connection long lived connection
+
+- ws://localhost:3000/socket.io/?EIO=4&transport=websocket&sid=hlu6LIwAQ4waqoWlAAAC
+- here, ws is websocket secure connection  

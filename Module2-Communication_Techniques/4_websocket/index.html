@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0">
+  <title>Socket.IO Rooms Chat</title>
+  <style>
+    body { margin: 0; padding-bottom: 4rem; font-family: system-ui, -apple-system, sans-serif; }
+    #topbar { display: flex; gap: 8px; padding: 10px; background: #f4f4f5; border-bottom: 1px solid #e4e4e7; align-items: center; }
+    #roomInput { padding: 6px 10px; border: 1px solid #ccc; border-radius: 4px; }
+    #status { margin-left: auto; font-size: 13px; color: #333; }
+    #form { background: rgba(0, 0, 0, 0.12); padding: 0.25rem; position: fixed; bottom: 0; left: 0; right: 0; display: flex; height: 3rem; box-sizing: border-box; }
+    #input { border: none; padding: 0 1rem; flex-grow: 1; border-radius: 2rem; margin: 0.25rem; }
+    #form > button { background: #222; border: none; padding: 0 1rem; margin: 0.25rem; border-radius: 4px; color: #fff; cursor: pointer; }
+    #messages { list-style-type: none; margin: 0; padding: 0; }
+    #messages > li { padding: 0.6rem 1rem; border-bottom: 1px solid #f0f0f0; }
+    .sys { color: #666; font-style: italic; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <div id="topbar">
+    <input id="roomInput" value="general" placeholder="Room name (e.g. orders)" />
+    <button id="joinBtn" type="button">Join Room</button>
+    <span id="status">Room: room:general</span>
+  </div>
+
+  <ul id="messages"></ul>
+
+  <form id="form" action="">
+    <input id="input" autocomplete="off" placeholder="Type a message..." />
+    <button>Send</button>
+  </form>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script>
+    const socket = window.io();
+    let activeRoom = 'room:general';
+
+    const roomInput = document.getElementById('roomInput');
+    const joinBtn = document.getElementById('joinBtn');
+    const statusEl = document.getElementById('status');
+    const form = document.getElementById('form');
+    const input = document.getElementById('input');
+    const messages = document.getElementById('messages');
+
+    function addLine(text, isSystem = false) {
+      const li = document.createElement('li');
+      if (isSystem) li.className = 'sys';
+      li.textContent = text;
+      messages.appendChild(li);
+      window.scrollTo(0, document.body.scrollHeight);
+    }
+
+    joinBtn.addEventListener('click', () => {
+      const room = roomInput.value.trim();
+      if (!room) return;
+
+      socket.emit('join room', room, (res) => {
+        if (!res?.ok) {
+          addLine(`Error: ${res?.error || 'Could not join room'}`, true);
+          return;
+        }
+        activeRoom = res.room;
+        statusEl.textContent = `Room: ${activeRoom} (${res.members} online)`;
+        messages.innerHTML = '';
+        addLine(`Joined ${activeRoom}`, true);
+      });
+    });
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const text = input.value.trim();
+      if (!text) return;
+
+      socket.emit('chat message', { room: activeRoom, text }, (res) => {
+        if (!res?.ok) {
+          addLine(`Send failed: ${res?.error || 'unknown error'}`, true);
+        }
+      });
+      input.value = '';
+    });
+
+    socket.on('chat message', (msg) => {
+      const sender = msg.from === socket.id ? 'You' : msg.from.slice(0, 6);
+      addLine(`[${msg.room}] ${sender}: ${msg.text}`);
+    });
+
+    socket.on('system message', (text) => {
+      addLine(text, true);
+    });
+  </script>
+</body>
+</html>
