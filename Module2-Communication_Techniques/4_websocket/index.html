@@ -5,12 +5,13 @@
   <title>Socket.IO Rooms Chat</title>
   <style>
     body { margin: 0; padding-bottom: 4rem; font-family: system-ui, -apple-system, sans-serif; }
-    #topbar { display: flex; gap: 8px; padding: 10px; background: #f4f4f5; border-bottom: 1px solid #e4e4e7; align-items: center; }
-    #roomInput { padding: 6px 10px; border: 1px solid #ccc; border-radius: 4px; }
+    #topbar { display: flex; gap: 8px; padding: 10px; background: #f4f4f5; border-bottom: 1px solid #e4e4e7; align-items: center; flex-wrap: wrap; }
+    #nameInput, #roomInput { padding: 6px 10px; border: 1px solid #ccc; border-radius: 4px; }
     #status { margin-left: auto; font-size: 13px; color: #333; }
     #form { background: rgba(0, 0, 0, 0.12); padding: 0.25rem; position: fixed; bottom: 0; left: 0; right: 0; display: flex; height: 3rem; box-sizing: border-box; }
     #input { border: none; padding: 0 1rem; flex-grow: 1; border-radius: 2rem; margin: 0.25rem; }
-    #form > button { background: #222; border: none; padding: 0 1rem; margin: 0.25rem; border-radius: 4px; color: #fff; cursor: pointer; }
+    #form > button, #topbar > button { background: #222; border: none; padding: 0 1rem; height: 2.2rem; border-radius: 4px; color: #fff; cursor: pointer; }
+    #form > button:disabled, #topbar > button:disabled { opacity: 0.5; cursor: not-allowed; }
     #messages { list-style-type: none; margin: 0; padding: 0; }
     #messages > li { padding: 0.6rem 1rem; border-bottom: 1px solid #f0f0f0; }
     .sys { color: #666; font-style: italic; background: #fafafa; }
@@ -18,29 +19,40 @@
 </head>
 <body>
   <div id="topbar">
-    <input id="roomInput" value="general" placeholder="Room name (e.g. orders)" />
+    <input id="nameInput" required placeholder="Your name (e.g. Kushal)" />
+    <input id="roomInput" required placeholder="Room name (e.g. orders)" />
     <button id="joinBtn" type="button">Join Room</button>
-    <span id="status">Room: room:general</span>
+    <span id="status">Not joined</span>
   </div>
 
   <ul id="messages"></ul>
 
   <form id="form" action="">
-    <input id="input" autocomplete="off" placeholder="Type a message..." />
-    <button>Send</button>
+    <input id="input" autocomplete="off" placeholder="Join a room first..." disabled required />
+    <button id="sendBtn" disabled>Send</button>
   </form>
 
   <script src="/socket.io/socket.io.js"></script>
   <script>
     const socket = window.io();
-    let activeRoom = 'room:general';
+    let activeRoom = null;
+    let activeName = null;
+    let isJoining = false;
 
+    const nameInput = document.getElementById('nameInput');
     const roomInput = document.getElementById('roomInput');
     const joinBtn = document.getElementById('joinBtn');
     const statusEl = document.getElementById('status');
     const form = document.getElementById('form');
     const input = document.getElementById('input');
+    const sendBtn = document.getElementById('sendBtn');
     const messages = document.getElementById('messages');
+
+    function clientNormalizeRoom(raw) {
+      const trimmed = raw.trim().toLowerCase();
+      if (!trimmed) return null;
+      return trimmed.startsWith('room:') ? trimmed : `room:${trimmed}`;
+    }
 
     function addLine(text, isSystem = false) {
       const li = document.createElement('li');
@@ -50,28 +62,73 @@
       window.scrollTo(0, document.body.scrollHeight);
     }
 
-    joinBtn.addEventListener('click', () => {
-      const room = roomInput.value.trim();
-      if (!room) return;
+    function syncChatState() {
+      const ready = Boolean(activeRoom && activeName && socket.connected);
+      input.disabled = !ready;
+      sendBtn.disabled = !ready;
+      input.placeholder = ready
+        ? `Message ${activeRoom} as ${activeName}...`
+        : 'Enter name and join a room first...';
+    }
 
-      socket.emit('join room', room, (res) => {
+    joinBtn.addEventListener('click', () => {
+      if (isJoining) return;
+
+      const name = nameInput.value.trim();
+      const room = roomInput.value.trim();
+
+      if (!name || !room) {
+        addLine('Error: Both Name and Room are required.', true);
+        (!name ? nameInput : roomInput).focus();
+        return;
+      }
+
+      const previewRoom = clientNormalizeRoom(room);
+      if (
+        previewRoom &&
+        previewRoom === activeRoom &&
+        name === activeName &&
+        socket.connected
+      ) {
+        statusEl.textContent = `${activeName} @ ${activeRoom}`;
+        return;
+      }
+
+      isJoining = true;
+      joinBtn.disabled = true;
+
+      socket.emit('join room', { name, room }, (res) => {
+        isJoining = false;
+        joinBtn.disabled = false;
+
         if (!res?.ok) {
           addLine(`Error: ${res?.error || 'Could not join room'}`, true);
           return;
         }
+
+        const roomChanged = res.room !== activeRoom;
         activeRoom = res.room;
-        statusEl.textContent = `Room: ${activeRoom} (${res.members} online)`;
-        messages.innerHTML = '';
-        addLine(`Joined ${activeRoom}`, true);
+        activeName = res.name;
+        statusEl.textContent = `${activeName} @ ${activeRoom} (${res.members} online)`;
+        syncChatState();
+
+        if (roomChanged) {
+          messages.innerHTML = '';
+          addLine(`Joined ${activeRoom} as ${activeName}`, true);
+        }
       });
     });
 
     form.addEventListener('submit', (e) => {
       e.preventDefault();
       const text = input.value.trim();
+      if (!activeRoom || !activeName) {
+        addLine('Error: Enter your name and join a room first.', true);
+        return;
+      }
       if (!text) return;
 
-      socket.emit('chat message', { room: activeRoom, text }, (res) => {
+      socket.emit('chat message', { room: activeRoom, name: activeName, text }, (res) => {
         if (!res?.ok) {
           addLine(`Send failed: ${res?.error || 'unknown error'}`, true);
         }
@@ -80,12 +137,20 @@
     });
 
     socket.on('chat message', (msg) => {
-      const sender = msg.from === socket.id ? 'You' : msg.from.slice(0, 6);
+      const sender = msg.from === socket.id ? 'You' : (msg.senderName || msg.from.slice(0, 6));
       addLine(`[${msg.room}] ${sender}: ${msg.text}`);
     });
 
     socket.on('system message', (text) => {
       addLine(text, true);
+    });
+
+    socket.on('disconnect', () => {
+      syncChatState();
+    });
+
+    socket.on('connect', () => {
+      syncChatState();
     });
   </script>
 </body>
