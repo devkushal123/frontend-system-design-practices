@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Module2-Communication_Techniques: Long Polling</title>
+  </head>
+  <body>
+    <h1>Module2-Communication_Techniques: Long Polling</h1>
+    <div id="root"></div>
+    <script>
+      async function fetchData(lastUsedData) {
+        try {
+          const response = await fetch(
+            `/getdata?lastUsedData=${encodeURIComponent(lastUsedData ?? "")}`,
+          );
+          const initialData = await response.json();
+          document.getElementById("root").innerHTML = initialData.data;
+          fetchData(initialData.data); // Call fetchData again with the new data
+        } catch (error) {
+          console.error("Error fetching data:", error);
+        }
+      }
+      fetchData(); // Initial call with empty lastData
+    </script>
+  </body>
+</html>
